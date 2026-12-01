@@ -156,7 +156,8 @@ test('only managers can submit a review and admin cannot decide before review', 
 
 test('project creation, editing and deletion require admin', () => {
   for (const method of ['post', 'put', 'delete']) {
-    const route = projectRouter.stack.find((layer) => layer.route?.methods[method])?.route
+    const path = method === 'post' ? '/' : '/:id'
+    const route = projectRouter.stack.find((layer) => layer.route?.path === path && layer.route.methods[method])?.route
     assert.ok(route, `${method} project route exists`)
     const gate = route.stack[0].handle
     let error
@@ -181,11 +182,16 @@ test('discount policy details require admin', () => {
   assert.equal(error, undefined)
 })
 
-test('sales receives only the customer discount while admin receives margin details', async () => {
+test('sales and manager receive only the customer discount while admin receives margin details', async () => {
   const route = projectRouter.stack.find((layer) => layer.route?.path === '/:id/payment-plans/:planId/discount-margin')?.route
   assert.ok(route, 'discount margin route exists')
   const gate = route.stack[0].handle
-  for (const role of ['manager', 'department_manager']) {
+  for (const role of ['sales', 'manager', 'admin']) {
+    let error
+    gate({ user: { role } }, {}, (reason) => { error = reason })
+    assert.equal(error, undefined)
+  }
+  for (const role of ['department_manager']) {
     let error
     gate({ user: { role } }, {}, (reason) => { error = reason })
     assert.equal(error?.statusCode, 403)
@@ -203,6 +209,8 @@ test('sales receives only the customer discount while admin receives margin deta
   const sales = await invoke('sales', 6587281, 7156067)
   assert.deepEqual(Object.keys(sales), ['maximumCustomerDiscount'])
   assert.equal(sales.maximumCustomerDiscount, 426589)
+  const manager = await invoke('manager', 6587281, 7156067)
+  assert.deepEqual(manager, sales)
 
   const admin = await invoke('admin', 6587281, 7156067)
   assert.equal(admin.xnpvGain, 568786)
