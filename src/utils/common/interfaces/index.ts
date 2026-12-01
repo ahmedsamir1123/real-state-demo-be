@@ -267,6 +267,7 @@ export interface IPaymentScheduleItem {
   rowId?: string;
   sortOrder?: number;
   isInstallment?: boolean;
+  isAmountFixed?: boolean;
   labelSuffix?: string;
   month: number;
 

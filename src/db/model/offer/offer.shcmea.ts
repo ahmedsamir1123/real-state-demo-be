@@ -508,6 +508,11 @@ const paymentScheduleItemSchema =
         default: false
       },
 
+      isAmountFixed: {
+        type: Boolean,
+        default: false
+      },
+
       labelSuffix: {
         type: String,
         default: ''
