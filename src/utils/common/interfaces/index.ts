@@ -197,6 +197,7 @@ export interface IInstallmentSegment {
 
 export interface IPaymentPlan {
   discountPct: number;
+  customerDiscountAmount?: number;
   downPaymentPct: number;
   handoverPaymentPct?: number;
   handoverInstallmentNumber?: number;

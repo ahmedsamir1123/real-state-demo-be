@@ -305,6 +305,7 @@ const installmentSegmentSchema =
 
 const paymentPlanSchema = new Schema<IPaymentPlan>(
   {
+    customerDiscountAmount: { type: Number, default: 0, min: 0 },
     discountPct: {
       type: Number,
       default: 0,
